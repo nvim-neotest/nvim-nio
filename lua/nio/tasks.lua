@@ -157,7 +157,7 @@ end
 function nio.tasks.create(func, argc)
   argc = argc or 0
   return function(...)
-    if current_non_main_co() then
+    if nio.tasks.current_task() then
       return func(...)
     end
     local args = { ... }
