@@ -76,6 +76,26 @@ describe("task", function()
     assert.Nil(task.parent)
   end)
 
+  it("starts a task when a created function is called from another coroutine", function()
+    local result
+    local created = nio.create(function(value)
+      nio.sleep(1)
+      result = value
+    end, 1)
+    local coroutine_task = coroutine.create(function()
+      return created("completed")
+    end)
+
+    local ok, task = coroutine.resume(coroutine_task)
+    assert.True(ok)
+    assert.equals("dead", coroutine.status(coroutine_task))
+    assert.Nil(task.parent)
+    assert.True(vim.wait(1000, function()
+      return result ~= nil
+    end))
+    assert.equals("completed", result)
+  end)
+
   a.it("returns error in function", function()
     local success, err
     tasks.run(function()
